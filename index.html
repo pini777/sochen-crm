@@ -4,185 +4,297 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SochenPro Online</title>
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2910/2910756.png">
+    
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
     <style>
-        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; height: 100vh; overflow: hidden; }
-        .sidebar { width: 250px; background: #111827; color: white; display: flex; flex-direction: column; }
-        .nav-item { padding: 12px 20px; cursor: pointer; color: #9ca3af; display: flex; gap: 10px; }
-        .nav-item:hover, .nav-item.active { background: #1f2937; color: white; border-right: 3px solid #3b82f6; }
-        .btn { cursor: pointer; transition: 0.2s; } .btn:active { transform: scale(0.98); }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background-color: #f8fafc; height: 100vh; overflow: hidden; display: flex; }
+        
+        /* סרגל צד */
+        .sidebar { width: 260px; background: #0f172a; color: white; display: flex; flex-direction: column; flex-shrink: 0; }
+        .logo-area { padding: 20px; border-bottom: 1px solid #1e293b; display: flex; align-items: center; gap: 10px; }
+        .nav-item { padding: 12px 20px; cursor: pointer; color: #94a3b8; transition: 0.2s; display: flex; gap: 12px; align-items: center; }
+        .nav-item:hover, .nav-item.active { background: #1e293b; color: white; border-right: 4px solid #3b82f6; }
+        
+        /* אזור ראשי */
+        .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #f1f5f9; }
+        .header { background: white; height: 60px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+        .content { flex: 1; padding: 24px; overflow-y: auto; }
+
+        /* טבלה */
+        .card { background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden; }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th { background: #f8fafc; text-align: right; padding: 14px; font-size: 13px; font-weight: 600; color: #64748b; border-bottom: 1px solid #e2e8f0; }
+        .data-table td { padding: 14px; border-bottom: 1px solid #f1f5f9; color: #334155; font-size: 14px; }
+        .data-table tr:hover { background: #f8fafc; }
+
+        /* כפתורים וסטטוסים */
+        .btn-primary { background: #2563eb; color: white; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 13px; transition: 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .btn-primary:hover { background: #1d4ed8; }
+        .status-badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: bold; display: inline-block; }
+        .status-active { background: #dcfce7; color: #166534; }
+        
         /* מודאל */
-        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 50; justify-content: center; align-items: center; }
-        .modal-box { background: white; width: 500px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); overflow: hidden; }
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 50; justify-content: center; align-items: center; backdrop-filter: blur(2px); }
+        .modal-box { background: white; width: 550px; border-radius: 12px; overflow: hidden; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); animation: slideUp 0.3s ease-out; }
+        .modal-header { background: #1e293b; color: white; padding: 16px 20px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     </style>
 </head>
-<body class="flex">
+<body>
 
     <aside class="sidebar">
-        <div class="p-6 font-bold text-xl tracking-wide flex items-center gap-2">
-            <i class="fa-solid fa-shield-halved text-blue-500"></i> SochenPro
+        <div class="logo-area">
+            <i class="fa-solid fa-shield-halved text-2xl text-blue-500"></i>
+            <div>
+                <div class="font-bold text-lg leading-none">SochenPro</div>
+                <div class="text-xs text-gray-400 mt-1">Enterprise System</div>
+            </div>
         </div>
-        <div class="flex-1">
-            <div class="nav-item active"><i class="fa-solid fa-users mt-1"></i> לקוחות</div>
-            <div class="nav-item"><i class="fa-solid fa-envelope mt-1"></i> מיילים ומסמכים</div>
+        <div class="flex-1 py-4">
+            <div class="nav-item active"><i class="fa-solid fa-users w-5"></i> ניהול לקוחות</div>
+            <div class="nav-item"><i class="fa-solid fa-envelope w-5"></i> מרכז הודעות</div>
+            <div class="nav-item"><i class="fa-solid fa-folder w-5"></i> ארכיון מסמכים</div>
         </div>
-        <div class="p-4 border-t border-gray-700 text-xs text-gray-500">
-            מחובר: <span id="statusIndicator" class="text-red-500">● מנותק</span>
+        <div class="p-4 border-t border-gray-800 text-xs text-gray-400">
+            מחובר: <span class="text-white font-bold">ישראל נאגל</span>
+            <div class="mt-2 text-[10px] text-green-500 flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-green-500"></span> מחובר לשרת
+            </div>
+            <button onclick="resetSystem()" class="mt-2 text-[10px] underline hover:text-white">איפוס חיבור</button>
         </div>
     </aside>
 
-    <main class="flex-1 flex flex-col">
-        <header class="bg-white h-16 border-b flex items-center justify-between px-6 shadow-sm">
-            <h2 class="font-bold text-gray-800">ניהול שוטף</h2>
-            <div class="flex gap-2">
-                <button onclick="refreshData()" class="w-8 h-8 rounded-full border hover:bg-gray-50"><i class="fa-solid fa-rotate"></i></button>
-                <button onclick="openModal('clientModal')" class="bg-blue-600 text-white px-4 py-1.5 rounded font-bold shadow hover:bg-blue-700 btn">
+    <div class="main">
+        <header class="header">
+            <div class="flex items-center gap-2 text-gray-700">
+                <i class="fa-solid fa-users text-blue-600"></i>
+                <h2 class="font-bold text-lg">מאגר לקוחות פעיל</h2>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="refreshData()" class="w-9 h-9 rounded-lg border bg-white flex items-center justify-center hover:bg-gray-50 text-gray-600 transition" title="רענן נתונים">
+                    <i class="fa-solid fa-rotate"></i>
+                </button>
+                <button onclick="openModal('clientModal')" class="btn-primary flex items-center gap-2">
                     <i class="fa-solid fa-plus"></i> לקוח חדש
                 </button>
             </div>
         </header>
 
-        <div class="flex-1 overflow-auto p-6">
-            <table class="w-full bg-white shadow rounded overflow-hidden">
-                <thead class="bg-gray-100 text-gray-600 border-b">
-                    <tr>
-                        <th class="p-3 text-right">שם</th>
-                        <th class="p-3 text-right">ת.ז</th>
-                        <th class="p-3 text-right">אימייל</th>
-                        <th class="p-3 text-right">מסמכים</th>
-                        <th class="p-3 text-right">פעולות</th>
-                    </tr>
-                </thead>
-                <tbody id="tableBody"></tbody>
-            </table>
-        </div>
-    </main>
-
-    <div id="clientModal" class="modal">
-        <div class="modal-box">
-            <div class="bg-blue-900 text-white p-4 font-bold flex justify-between">
-                <span>לקוח חדש</span>
-                <span onclick="closeModal('clientModal')" class="cursor-pointer">✕</span>
-            </div>
-            <div class="p-6 space-y-3">
-                <input id="cName" type="text" placeholder="שם מלא" class="w-full border p-2 rounded">
-                <div class="flex gap-2">
-                    <input id="cTz" type="text" placeholder="תעודת זהות" class="w-1/2 border p-2 rounded">
-                    <input id="cPhone" type="text" placeholder="טלפון" class="w-1/2 border p-2 rounded">
-                </div>
-                <input id="cEmail" type="email" placeholder="כתובת אימייל (לשליחת הודעות)" class="w-full border p-2 rounded">
-                
-                <div class="border-2 border-dashed border-gray-300 p-4 rounded text-center cursor-pointer hover:bg-gray-50" onclick="document.getElementById('fileInput').click()">
-                    <i class="fa-solid fa-cloud-arrow-up text-gray-400"></i>
-                    <span id="fileName" class="text-sm text-gray-500 block">צרף מסמך (PDF/תמונה)</span>
-                    <input type="file" id="fileInput" class="hidden" onchange="handleFile(this)">
-                </div>
-
-                <button onclick="saveClient()" class="w-full bg-blue-600 text-white py-2 rounded font-bold mt-2 btn">שמור לקוח ומסמך</button>
+        <div class="content">
+            <div class="card">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>שם מלא</th>
+                            <th>ת.ז</th>
+                            <th>טלפון</th>
+                            <th>אימייל</th>
+                            <th>מסמכים</th>
+                            <th>סטטוס</th>
+                            <th class="text-left pl-6">פעולות</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clientsTable">
+                        <tr><td colspan="7" class="text-center p-10 text-gray-400">
+                            <i class="fa-solid fa-circle-notch fa-spin text-2xl mb-2 text-blue-500"></i><br>טוען נתונים מהענן...
+                        </td></tr>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
 
-    <div id="emailModal" class="modal">
+    <div id="clientModal" class="modal-overlay">
         <div class="modal-box">
-            <div class="bg-orange-600 text-white p-4 font-bold flex justify-between">
-                <span><i class="fa-solid fa-paper-plane"></i> שליחת מייל</span>
-                <span onclick="closeModal('emailModal')" class="cursor-pointer">✕</span>
+            <div class="modal-header">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-user-plus"></i> הוספת לקוח חדש</span>
+                <button onclick="closeModal('clientModal')" class="text-gray-300 hover:text-white text-xl">✕</button>
             </div>
-            <div class="p-6 space-y-3">
-                <input id="emailTo" type="text" readonly class="w-full border p-2 rounded bg-gray-100">
-                <input id="emailSubject" type="text" placeholder="נושא ההודעה" class="w-full border p-2 rounded">
-                <textarea id="emailBody" rows="5" placeholder="תוכן המייל..." class="w-full border p-2 rounded"></textarea>
-                <button onclick="sendRealEmail()" class="w-full bg-orange-600 text-white py-2 rounded font-bold btn">שלח מייל</button>
+            <div class="p-6 bg-gray-50">
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="text-xs font-bold text-gray-600 mb-1 block">שם מלא</label>
+                        <input id="cName" type="text" class="border p-2 rounded w-full focus:ring-2 ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-gray-600 mb-1 block">תעודת זהות</label>
+                        <input id="cTz" type="text" class="border p-2 rounded w-full focus:ring-2 ring-blue-500 outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="text-xs font-bold text-gray-600 mb-1 block">טלפון נייד</label>
+                        <input id="cPhone" type="text" class="border p-2 rounded w-full focus:ring-2 ring-blue-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold text-gray-600 mb-1 block">אימייל</label>
+                        <input id="cEmail" type="email" class="border p-2 rounded w-full focus:ring-2 ring-blue-500 outline-none">
+                    </div>
+                </div>
+                
+                <div class="border-2 border-dashed border-gray-300 bg-white p-6 rounded-lg text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition mb-4" onclick="document.getElementById('fileInput').click()">
+                    <i class="fa-solid fa-cloud-arrow-up text-3xl text-gray-300 mb-2"></i>
+                    <div class="text-sm font-bold text-gray-600" id="fileNameDisplay">לחץ כאן להעלאת מסמך (PDF/תמונה)</div>
+                    <div class="text-xs text-gray-400">מקסימום 5MB</div>
+                    <input type="file" id="fileInput" class="hidden" onchange="handleFile(this)">
+                </div>
+
+                <button onclick="saveClient()" class="btn-primary w-full py-3 shadow-lg">שמור במערכת</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="emailModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-header bg-orange-600">
+                <span class="flex items-center gap-2"><i class="fa-solid fa-paper-plane"></i> שליחת הודעה</span>
+                <button onclick="closeModal('emailModal')" class="text-white hover:text-gray-200">✕</button>
+            </div>
+            <div class="p-6 bg-gray-50">
+                <input id="emailTo" type="text" readonly class="w-full bg-gray-200 border p-2 rounded mb-3 text-gray-600 font-mono text-sm">
+                <input id="emailSubject" type="text" placeholder="נושא ההודעה" class="w-full border p-2 rounded mb-3 focus:ring-2 ring-orange-500 outline-none">
+                <textarea id="emailBody" rows="5" placeholder="תוכן ההודעה..." class="w-full border p-2 rounded mb-4 focus:ring-2 ring-orange-500 outline-none"></textarea>
+                <button onclick="sendRealEmail()" class="w-full bg-orange-600 text-white py-2.5 rounded font-bold hover:bg-orange-700 shadow-lg">שלח כעת</button>
             </div>
         </div>
     </div>
 
     <script>
-        let API_URL = localStorage.getItem('sochen_url');
-        let currentFileBase64 = null;
-        let currentFileType = null;
-        let currentFileName = null;
+        // בדיקה והגדרה של כתובת השרת
+        let API_URL = localStorage.getItem('sochen_final_v3_url');
+        let currentFile = null;
 
         window.onload = function() {
-            if(!API_URL) askUrl();
-            else { 
-                document.getElementById('statusIndicator').innerText = "● מחובר";
-                document.getElementById('statusIndicator').className = "text-green-500";
-                refreshData(); 
-            }
+            if(!API_URL) promptUrl();
+            else refreshData();
         };
 
-        function askUrl() {
-            Swal.fire({title:'הגדרת מערכת', text:'הדבק את כתובת ה-Apps Script החדשה:', input:'text'}).then(r=>{
-                if(r.value){ localStorage.setItem('sochen_url', r.value); API_URL=r.value; location.reload(); }
+        function promptUrl() {
+            Swal.fire({
+                title: 'הגדרת מערכת ראשונית',
+                text: 'אנא הדבק את כתובת השרת (Google Apps Script URL):',
+                input: 'text',
+                allowOutsideClick: false,
+                confirmButtonText: 'התחבר למערכת',
+                confirmButtonColor: '#2563eb'
+            }).then(res => {
+                if(res.value) {
+                    localStorage.setItem('sochen_final_v3_url', res.value);
+                    API_URL = res.value;
+                    refreshData();
+                }
             });
         }
 
-        // --- קריאת נתונים ---
+        function resetSystem() {
+            if(confirm('האם אתה בטוח שברצונך להתנתק?')) {
+                localStorage.removeItem('sochen_final_v3_url');
+                location.reload();
+            }
+        }
+
         function refreshData() {
+            const tbody = document.getElementById('clientsTable');
+            
             fetch(API_URL + "?action=getClients")
             .then(r => r.json())
             .then(data => {
-                const tb = document.getElementById('tableBody');
-                tb.innerHTML = '';
-                data.forEach(c => {
-                    let docHtml = c.docs ? `<a href="${c.docs}" target="_blank" class="text-blue-600 underline text-xs">צפה בקובץ</a>` : '<span class="text-gray-400 text-xs">-</span>';
-                    tb.innerHTML += `
-                        <tr class="border-b hover:bg-gray-50">
-                            <td class="p-3 font-bold">${c.name}</td>
-                            <td class="p-3 text-gray-500 font-mono text-sm">${c.tz}</td>
-                            <td class="p-3 text-gray-500 text-sm">${c.email}</td>
-                            <td class="p-3">${docHtml}</td>
-                            <td class="p-3 flex gap-2 justify-end">
-                                <button onclick="openEmail('${c.email}')" class="text-orange-500 border border-orange-200 rounded px-2 hover:bg-orange-50 text-xs py-1"><i class="fa-solid fa-envelope"></i> מייל</button>
+                tbody.innerHTML = '';
+                
+                if(data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center p-10 text-gray-500">אין לקוחות במאגר עדיין</td></tr>';
+                    return;
+                }
+
+                // היפוך סדר (חדש למעלה)
+                [...data].reverse().forEach(c => {
+                    // הגנה מפני נתונים חסרים (Undefined fix)
+                    const name = c.name || '-';
+                    const tz = c.tz || '-';
+                    const phone = c.phone || '-';
+                    const email = c.email || '-';
+                    
+                    // כפתור מסמכים
+                    let docLink = c.docs ? `<a href="${c.docs}" target="_blank" class="text-blue-600 hover:text-blue-800 bg-blue-50 px-2 py-1 rounded text-xs font-bold border border-blue-200"><i class="fa-solid fa-file"></i> צפה</a>` : '<span class="text-gray-300 text-xs">אין</span>';
+                    
+                    // כפתור מייל
+                    let emailBtn = c.email && c.email.includes('@') ? `<button onclick="openEmailModal('${c.email}')" class="text-gray-500 hover:text-orange-600 transition" title="שלח מייל"><i class="fa-solid fa-envelope text-lg"></i></button>` : '';
+
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="font-bold text-gray-800">${name}</td>
+                            <td class="font-mono text-gray-600">${tz}</td>
+                            <td class="font-mono text-gray-600">${phone}</td>
+                            <td class="text-sm text-gray-500">${email}</td>
+                            <td>${docLink}</td>
+                            <td><span class="status-badge status-active">פעיל</span></td>
+                            <td class="pl-6">
+                                <div class="flex gap-4">
+                                    ${emailBtn}
+                                    <button class="text-gray-500 hover:text-blue-600 transition" title="ערוך"><i class="fa-solid fa-pen text-lg"></i></button>
+                                </div>
                             </td>
                         </tr>
                     `;
                 });
+            })
+            .catch(err => {
+                console.error(err);
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center p-10 text-red-500 font-bold">שגיאה בטעינת נתונים. בדוק שכתובת השרת נכונה. <br><button onclick="resetSystem()" class="text-blue-500 underline text-sm mt-2">לחץ כאן לאיפוס החיבור</button></td></tr>';
             });
         }
 
-        // --- טיפול בקובץ ---
         function handleFile(input) {
             const file = input.files[0];
-            if(!file) return;
-            document.getElementById('fileName').innerText = file.name;
-            currentFileName = file.name;
-            currentFileType = file.type;
-            
-            const reader = new FileReader();
-            reader.onload = function(e) { currentFileBase64 = e.target.result; };
-            reader.readAsDataURL(file);
+            if(file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    Swal.fire('קובץ גדול מדי', 'ניתן להעלות קבצים עד 5MB', 'warning');
+                    input.value = '';
+                    return;
+                }
+                document.getElementById('fileNameDisplay').innerText = file.name;
+                document.getElementById('fileNameDisplay').classList.add('text-blue-600');
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentFile = {
+                        data: e.target.result,
+                        name: file.name,
+                        type: file.type
+                    };
+                };
+                reader.readAsDataURL(file);
+            }
         }
 
-        // --- שמירה והעלאה ---
         async function saveClient() {
             const name = document.getElementById('cName').value;
-            if(!name) return;
+            if(!name) return Swal.fire('שגיאה', 'חובה למלא שם מלא', 'error');
 
             closeModal('clientModal');
-            Swal.fire({title: 'שומר ומעלה קובץ...', didOpen: () => Swal.showLoading()});
+            Swal.fire({
+                title: 'שומר במערכת...',
+                text: 'מעלה נתונים ומסמכים לשרת, אנא המתן.',
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading()
+            });
 
-            let docUrl = "";
-            
-            // 1. אם יש קובץ - מעלים אותו קודם
-            if(currentFileBase64) {
+            // 1. העלאת קובץ (אם נבחר)
+            if(currentFile) {
                 try {
-                    const res = await fetch(API_URL, {
+                    await fetch(API_URL, {
                         method: 'POST', mode: 'no-cors',
                         body: JSON.stringify({
                             action: 'uploadFile',
-                            fileData: currentFileBase64,
-                            fileName: currentFileName,
-                            mimeType: currentFileType
+                            fileData: currentFile.data,
+                            fileName: currentFile.name,
+                            mimeType: currentFile.type
                         })
                     });
-                    // הערה: בגלל no-cors אנחנו לא באמת מקבלים את ה-URL חזרה מיד בגרסה הפשוטה הזו,
-                    // אבל הקובץ יעלה לדרייב. לגרסה מתקדמת יותר צריך proxy.
-                } catch(e) { console.error(e); }
+                } catch(e) { console.error("Error uploading file", e); }
             }
 
             // 2. שמירת הלקוח
@@ -198,15 +310,22 @@
                 })
             });
 
-            Swal.fire('נשמר!', 'הלקוח נוסף למערכת', 'success');
+            Swal.fire({icon: 'success', title: 'בוצע בהצלחה', text: 'הלקוח נשמר.', timer: 1500, showConfirmButton: false});
             refreshData();
+            
+            // ניקוי טופס
+            document.getElementById('cName').value = '';
+            document.getElementById('cTz').value = '';
+            document.getElementById('cPhone').value = '';
+            document.getElementById('cEmail').value = '';
+            document.getElementById('fileNameDisplay').innerText = 'לחץ כאן להעלאת מסמך (PDF/תמונה)';
+            document.getElementById('fileNameDisplay').classList.remove('text-blue-600');
+            currentFile = null;
         }
 
-        // --- שליחת מייל ---
-        function openEmail(email) {
-            if(!email) return Swal.fire('שגיאה', 'ללקוח זה אין כתובת מייל', 'warning');
+        function openEmailModal(email) {
             document.getElementById('emailTo').value = email;
-            document.getElementById('emailModal').style.display = 'flex';
+            openModal('emailModal');
         }
 
         function sendRealEmail() {
@@ -214,10 +333,10 @@
             const subject = document.getElementById('emailSubject').value;
             const body = document.getElementById('emailBody').value;
 
-            if(!subject) return;
+            if(!subject || !body) return Swal.fire('חסרים פרטים', 'יש למלא נושא ותוכן', 'warning');
 
             closeModal('emailModal');
-            Swal.fire({title: 'שולח...', didOpen: () => Swal.showLoading()});
+            Swal.fire({title: 'שולח מייל...', didOpen: () => Swal.showLoading()});
 
             fetch(API_URL, {
                 method: 'POST', mode: 'no-cors',
@@ -229,6 +348,8 @@
                 })
             }).then(() => {
                 Swal.fire('נשלח!', 'המייל נשלח ללקוח בהצלחה', 'success');
+            }).catch(() => {
+                Swal.fire('שגיאה', 'לא ניתן היה לשלוח את המייל', 'error');
             });
         }
 

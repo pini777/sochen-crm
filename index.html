@@ -2,136 +2,126 @@
 <html lang="he" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>SochenPro Enterprise</title>
+    <title>SochenPro Ultimate</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
-        body { font-family: 'Segoe UI', sans-serif; background: #f1f5f9; height: 100vh; display: flex; overflow: hidden; }
-        .sidebar { width: 260px; background: #0f172a; color: white; display: flex; flex-direction: column; }
-        .nav-item { padding: 12px 20px; cursor: pointer; color: #94a3b8; transition: 0.2s; border-right: 4px solid transparent; }
-        .nav-item:hover, .nav-item.active { background: #1e293b; color: white; border-right-color: #3b82f6; }
-        .main-content { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
-        .header { background: white; height: 65px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; padding: 0 25px; position: sticky; top: 0; z-index: 10; }
-        .card { background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); padding: 20px; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f8fafc; height: 100vh; display: flex; overflow: hidden; }
+        .sidebar { width: 280px; background: #0f172a; color: white; display: flex; flex-direction: column; box-shadow: 4px 0 10px rgba(0,0,0,0.1); }
+        .nav-item { padding: 15px 25px; cursor: pointer; color: #94a3b8; transition: 0.3s; display: flex; align-items: center; gap: 12px; }
+        .nav-item:hover, .nav-item.active { background: #1e293b; color: #38bdf8; border-right: 4px solid #38bdf8; }
+        .main { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+        .header { background: white; height: 70px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; padding: 0 30px; position: sticky; top: 0; z-index: 10; }
+        .stat-card { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
     </style>
 </head>
 <body>
     <aside class="sidebar">
-        <div class="p-6 border-b border-slate-800 flex items-center gap-3">
-            <i class="fa-solid fa-shield-halved text-2xl text-blue-500"></i>
-            <span class="font-bold text-xl uppercase tracking-wider">SochenPro</span>
+        <div class="p-8 border-b border-slate-800 flex items-center gap-3">
+            <i class="fa-solid fa-shield-halved text-3xl text-blue-500"></i>
+            <span class="font-bold text-2xl tracking-tight">SochenPro</span>
         </div>
-        <nav class="flex-1 p-4 space-y-2">
-            <div class="nav-item active" onclick="switchTab('dash')"><i class="fa-solid fa-gauge-high ml-2"></i> דשבורד</div>
-            <div class="nav-item" onclick="switchTab('clients')"><i class="fa-solid fa-users ml-2"></i> תיקי לקוחות</div>
-            <div class="nav-item" onclick="switchTab('docs')"><i class="fa-solid fa-file-contract ml-2"></i> מסמכים</div>
+        <nav class="mt-6 flex-1">
+            <div class="nav-item active" onclick="showTab('dash')"><i class="fa-solid fa-chart-line"></i> דשבורד ניהולי</div>
+            <div class="nav-item" onclick="showTab('clients')"><i class="fa-solid fa-address-book"></i> תיקי לקוחות</div>
+            <div class="nav-item" onclick="showTab('tasks')"><i class="fa-solid fa-list-check"></i> ניהול משימות</div>
+            <div class="nav-item" onclick="showTab('docs')"><i class="fa-solid fa-box-archive"></i> מסמכים ופוליסות</div>
         </nav>
+        <div class="p-6 text-xs text-slate-500 border-t border-slate-800">מחובר: ישראל נאגל</div>
     </aside>
 
-    <main class="main-content">
+    <main class="main">
         <header class="header">
-            <h2 class="font-bold text-gray-800">שלום, ישראל נאגל</h2>
+            <h2 class="font-bold text-xl text-slate-700" id="viewTitle">דשבורד ראשי</h2>
             <div class="flex gap-4">
-                <button onclick="refreshData()" class="p-2 border rounded hover:bg-gray-50"><i class="fa-solid fa-rotate"></i></button>
-                <button onclick="openModal('clientModal')" class="bg-blue-600 text-white px-5 py-2 rounded-lg font-bold shadow-lg hover:bg-blue-700">+ לקוח חדש</button>
+                <button onclick="refreshData()" class="p-2.5 text-slate-500 hover:bg-slate-100 rounded-full transition"><i class="fa-solid fa-rotate"></i></button>
+                <button onclick="openModal()" class="bg-blue-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-lg hover:bg-blue-700 transition">+ לקוח חדש</button>
             </div>
         </header>
 
         <div class="p-8 space-y-8">
-            <div id="tab-dash" class="space-y-8">
-                <div class="grid grid-cols-2 gap-6">
-                    <div class="card border-r-4 border-blue-500">
-                        <div class="text-gray-500 text-xs font-bold uppercase">לקוחות רשומים</div>
-                        <div class="text-3xl font-bold" id="countClients">0</div>
-                    </div>
-                    <div class="card border-r-4 border-orange-500">
-                        <div class="text-gray-500 text-xs font-bold uppercase">משימות פתוחות</div>
-                        <div class="text-3xl font-bold" id="countTasks">0</div>
-                    </div>
+            <div id="tab-dash" class="grid grid-cols-2 gap-8">
+                <div class="stat-card">
+                    <div class="text-slate-400 text-sm font-bold uppercase mb-1">לקוחות פעילים</div>
+                    <div class="text-4xl font-black text-slate-800" id="dashClients">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="text-slate-400 text-sm font-bold uppercase mb-1">משימות פתוחות</div>
+                    <div class="text-4xl font-black text-blue-600" id="dashTasks">0</div>
                 </div>
             </div>
 
-            <div id="tab-clients" class="hidden card">
-                <h3 class="font-bold mb-4 border-b pb-2">רשימת לקוחות</h3>
-                <table class="w-full text-right text-sm">
-                    <thead><tr class="text-gray-400"><th>שם</th><th>ת.ז</th><th>אימייל</th><th>פעולות</th></tr></thead>
-                    <tbody id="clientsTableBody"></tbody>
-                </table>
+            <div id="tab-clients" class="hidden">
+                <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
+                    <table class="w-full text-right">
+                        <thead class="bg-slate-50 border-b">
+                            <tr>
+                                <th class="p-4 text-slate-500 font-semibold">שם מלא</th>
+                                <th class="p-4 text-slate-500 font-semibold">ת.ז</th>
+                                <th class="p-4 text-slate-500 font-semibold">אימייל</th>
+                                <th class="p-4 text-slate-500 font-semibold">פעולות</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientsTableBody"></tbody>
+                    </table>
+                </div>
             </div>
 
-            <div id="tab-docs" class="hidden card">
-                <h3 class="font-bold mb-4">ארכיון מסמכים</h3>
-                <p class="text-gray-500 text-sm italic">מציג מסמכים שצורפו לתיקי לקוח...</p>
-                <div id="docsContainer" class="mt-4 space-y-2"></div>
+            <div id="tab-tasks" class="hidden grid grid-cols-3 gap-4" id="tasksGrid"></div>
+            
+            <div id="tab-docs" class="hidden text-center py-20 bg-white rounded-2xl border-2 border-dashed">
+                <i class="fa-solid fa-folder-open text-5xl text-slate-200 mb-4"></i>
+                <p class="text-slate-400">ארכיון המסמכים מסונכרן עם ה-Google Drive שלך</p>
             </div>
         </div>
     </main>
 
-    <div id="clientModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
-        <div class="bg-white w-96 rounded-xl p-6 shadow-2xl">
-            <h3 class="font-bold text-xl mb-4 border-b pb-2">הוספת לקוח</h3>
-            <input id="cName" type="text" placeholder="שם מלא" class="w-full border p-2 rounded mb-3 outline-none">
-            <input id="cTz" type="text" placeholder="תעודת זהות" class="w-full border p-2 rounded mb-3 outline-none">
-            <input id="cEmail" type="email" placeholder="אימייל" class="w-full border p-2 rounded mb-4 outline-none">
-            <button onclick="saveClient()" class="w-full bg-blue-600 text-white py-2 rounded-lg font-bold">שמור בענן</button>
-        </div>
-    </div>
-
     <script>
-        let API_URL = localStorage.getItem('sochen_final_url');
+        let API_URL = localStorage.getItem('sochen_url_v5');
 
         window.onload = function() {
             if(!API_URL) {
-                Swal.fire({title:'חיבור לשרת', text:'הדבק את כתובת ה-Script החדשה:', input:'text'}).then(r => {
-                    localStorage.setItem('sochen_final_url', r.value);
+                Swal.fire({title:'חיבור למסד נתונים', text:'הדבק את קישור ה-Deploy החדש:', input:'text'}).then(r => {
+                    localStorage.setItem('sochen_url_v5', r.value);
                     location.reload();
                 });
             } else { refreshData(); }
         };
 
-        function switchTab(id) {
+        function showTab(id) {
             document.querySelectorAll('[id^="tab-"]').forEach(t => t.classList.add('hidden'));
             document.getElementById('tab-' + id).classList.remove('hidden');
             document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
             event.currentTarget.classList.add('active');
+            const titles = {dash:'דשבורד ראשי', clients:'ניהול לקוחות', tasks:'משימות', docs:'ארכיון מסמכים'};
+            document.getElementById('viewTitle').innerText = titles[id];
         }
 
-        function refreshData() {
-            fetch(API_URL + "?action=getClients").then(r => r.json()).then(data => {
-                const tb = document.getElementById('clientsTableBody');
-                const docContainer = document.getElementById('docsContainer');
-                tb.innerHTML = ''; docContainer.innerHTML = '';
-                document.getElementById('countClients').innerText = data.length;
-                data.forEach(c => {
-                    tb.innerHTML += `<tr class="border-b"><td>${c.name}</td><td>${c.tz}</td><td>${c.email}</td><td><button onclick="sendEmailPrompt('${c.email}')" class="text-orange-500"><i class="fa-solid fa-paper-plane"></i></button></td></tr>`;
-                    if(c.docs) docContainer.innerHTML += `<div class="p-2 border rounded flex justify-between"><span>${c.name}</span><a href="${c.docs}" target="_blank" class="text-blue-600">צפה</a></div>`;
-                });
-            });
-            fetch(API_URL + "?action=getTasks").then(r => r.json()).then(data => {
-                document.getElementById('countTasks').innerText = data.length;
-            });
+        async function refreshData() {
+            const res = await fetch(API_URL + "?action=getClients");
+            const clients = await res.json();
+            document.getElementById('dashClients').innerText = clients.length;
+            
+            const tbody = document.getElementById('clientsTableBody');
+            tbody.innerHTML = clients.map(c => `
+                <tr class="border-b hover:bg-slate-50 transition">
+                    <td class="p-4 font-bold text-slate-700">${c.name}</td>
+                    <td class="p-4 text-slate-500">${c.tz}</td>
+                    <td class="p-4 text-slate-500">${c.email}</td>
+                    <td class="p-4"><button onclick="sendMail('${c.email}')" class="text-blue-600 hover:bg-blue-50 px-3 py-1 rounded-lg">שלח מייל</button></td>
+                </tr>
+            `).join('');
         }
 
-        function saveClient() {
-            const payload = { action: 'saveClient', name: document.getElementById('cName').value, tz: document.getElementById('cTz').value, email: document.getElementById('cEmail').value };
-            fetch(API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) }).then(() => {
-                Swal.fire('נשמר!', '', 'success'); refreshData();
-                document.getElementById('clientModal').classList.add('hidden');
-            });
-        }
-
-        function sendEmailPrompt(email) {
-            Swal.fire({ title: 'שליחת מייל', input: 'textarea', inputPlaceholder: 'כתוב את תוכן המייל...' }).then(r => {
+        function sendMail(email) {
+            Swal.fire({title:'שליחת מייל', input:'textarea', inputPlaceholder:'תוכן ההודעה...'}).then(r => {
                 if(r.value) {
-                    fetch(API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'sendEmail', to: email, subject: 'הודעה מסוכנות הביטוח', body: r.value }) });
+                    fetch(API_URL, {method:'POST', mode:'no-cors', body: JSON.stringify({action:'sendEmail', to:email, subject:'הודעה מסוכנות הביטוח', body:r.value})});
                     Swal.fire('נשלח!', '', 'success');
                 }
             });
         }
-
-        function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
-        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
     </script>
 </body>
 </html>

@@ -9,59 +9,61 @@
     <style>
         body { font-family: 'Segoe UI', sans-serif; background: #f1f5f9; height: 100vh; display: flex; overflow: hidden; }
         .sidebar { width: 260px; background: #0f172a; color: white; display: flex; flex-direction: column; }
-        .main { flex: 1; display: flex; flex-direction: column; }
-        .header { background: white; height: 65px; border-bottom: 1px solid #e2e8f0; display: flex; items-center; justify-content: space-between; padding: 0 25px; }
+        .nav-item { padding: 12px 20px; cursor: pointer; color: #94a3b8; transition: 0.2s; border-right: 4px solid transparent; }
+        .nav-item:hover, .nav-item.active { background: #1e293b; color: white; border-right-color: #3b82f6; }
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+        .header { background: white; height: 65px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between; padding: 0 25px; position: sticky; top: 0; z-index: 10; }
         .card { background: white; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); padding: 20px; }
-        .data-table { width: 100%; border-collapse: collapse; }
-        .data-table th { text-align: right; padding: 12px; border-bottom: 2px solid #f1f5f9; color: #64748b; font-size: 13px; }
-        .data-table td { padding: 12px; border-bottom: 1px solid #f8fafc; font-size: 14px; }
     </style>
 </head>
 <body>
-
     <aside class="sidebar">
         <div class="p-6 border-b border-slate-800 flex items-center gap-3">
             <i class="fa-solid fa-shield-halved text-2xl text-blue-500"></i>
             <span class="font-bold text-xl uppercase tracking-wider">SochenPro</span>
         </div>
         <nav class="flex-1 p-4 space-y-2">
-            <div class="p-3 bg-blue-600 rounded-lg font-bold"><i class="fa-solid fa-gauge-high ml-2"></i> דשבורד ראשי</div>
-            <div class="p-3 hover:bg-slate-800 rounded-lg cursor-pointer"><i class="fa-solid fa-users ml-2"></i> תיקי לקוחות</div>
-            <div class="p-3 hover:bg-slate-800 rounded-lg cursor-pointer"><i class="fa-solid fa-file-contract ml-2"></i> פוליסות ומסמכים</div>
+            <div class="nav-item active" onclick="switchTab('dash')"><i class="fa-solid fa-gauge-high ml-2"></i> דשבורד</div>
+            <div class="nav-item" onclick="switchTab('clients')"><i class="fa-solid fa-users ml-2"></i> תיקי לקוחות</div>
+            <div class="nav-item" onclick="switchTab('docs')"><i class="fa-solid fa-file-contract ml-2"></i> מסמכים</div>
         </nav>
     </aside>
 
-    <main class="main">
+    <main class="main-content">
         <header class="header">
-            <h2 class="font-bold text-gray-800 text-lg text-blue-900">שלום, ישראל נאגל</h2>
+            <h2 class="font-bold text-gray-800">שלום, ישראל נאגל</h2>
             <div class="flex gap-4">
                 <button onclick="refreshData()" class="p-2 border rounded hover:bg-gray-50"><i class="fa-solid fa-rotate"></i></button>
                 <button onclick="openModal('clientModal')" class="bg-blue-600 text-white px-5 py-2 rounded-lg font-bold shadow-lg hover:bg-blue-700">+ לקוח חדש</button>
             </div>
         </header>
 
-        <div class="p-8 overflow-auto space-y-8">
-            <div class="grid grid-cols-3 gap-6">
-                <div class="card border-r-4 border-blue-500"><div class="text-gray-500 text-xs font-bold uppercase">לקוחות רשומים</div><div class="text-3xl font-bold" id="countClients">0</div></div>
-                <div class="card border-r-4 border-orange-500"><div class="text-gray-500 text-xs font-bold uppercase">משימות לביצוע</div><div class="text-3xl font-bold" id="countTasks">0</div></div>
+        <div class="p-8 space-y-8">
+            <div id="tab-dash" class="space-y-8">
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="card border-r-4 border-blue-500">
+                        <div class="text-gray-500 text-xs font-bold uppercase">לקוחות רשומים</div>
+                        <div class="text-3xl font-bold" id="countClients">0</div>
+                    </div>
+                    <div class="card border-r-4 border-orange-500">
+                        <div class="text-gray-500 text-xs font-bold uppercase">משימות פתוחות</div>
+                        <div class="text-3xl font-bold" id="countTasks">0</div>
+                    </div>
+                </div>
             </div>
 
-            <div class="flex gap-6">
-                <div class="card flex-1">
-                    <h3 class="font-bold mb-4 border-b pb-2">רשימת לקוחות</h3>
-                    <table class="data-table">
-                        <thead><tr><th>שם</th><th>ת.ז</th><th>אימייל</th><th>פעולות</th></tr></thead>
-                        <tbody id="clientsTable"></tbody>
-                    </table>
-                </div>
+            <div id="tab-clients" class="hidden card">
+                <h3 class="font-bold mb-4 border-b pb-2">רשימת לקוחות</h3>
+                <table class="w-full text-right text-sm">
+                    <thead><tr class="text-gray-400"><th>שם</th><th>ת.ז</th><th>אימייל</th><th>פעולות</th></tr></thead>
+                    <tbody id="clientsTableBody"></tbody>
+                </table>
+            </div>
 
-                <div class="card w-80">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="font-bold">משימות</h3>
-                        <button onclick="openModal('taskModal')" class="text-blue-600 text-xs font-bold">+ הוסף</button>
-                    </div>
-                    <div id="tasksList" class="space-y-3"></div>
-                </div>
+            <div id="tab-docs" class="hidden card">
+                <h3 class="font-bold mb-4">ארכיון מסמכים</h3>
+                <p class="text-gray-500 text-sm italic">מציג מסמכים שצורפו לתיקי לקוח...</p>
+                <div id="docsContainer" class="mt-4 space-y-2"></div>
             </div>
         </div>
     </main>
@@ -69,78 +71,67 @@
     <div id="clientModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
         <div class="bg-white w-96 rounded-xl p-6 shadow-2xl">
             <h3 class="font-bold text-xl mb-4 border-b pb-2">הוספת לקוח</h3>
-            <input id="cName" type="text" placeholder="שם מלא" class="w-full border p-2 rounded mb-3">
-            <input id="cTz" type="text" placeholder="תעודת זהות" class="w-full border p-2 rounded mb-3">
-            <input id="cEmail" type="email" placeholder="אימייל" class="w-full border p-2 rounded mb-4">
+            <input id="cName" type="text" placeholder="שם מלא" class="w-full border p-2 rounded mb-3 outline-none">
+            <input id="cTz" type="text" placeholder="תעודת זהות" class="w-full border p-2 rounded mb-3 outline-none">
+            <input id="cEmail" type="email" placeholder="אימייל" class="w-full border p-2 rounded mb-4 outline-none">
             <button onclick="saveClient()" class="w-full bg-blue-600 text-white py-2 rounded-lg font-bold">שמור בענן</button>
         </div>
     </div>
 
-    <div id="emailModal" class="fixed inset-0 bg-black/50 hidden z-50 flex items-center justify-center">
-        <div class="bg-white w-[450px] rounded-xl p-6 shadow-2xl">
-            <h3 class="font-bold text-xl mb-4 text-orange-600">שליחת מייל ללקוח</h3>
-            <input id="emailTo" type="text" readonly class="w-full border p-2 rounded mb-3 bg-gray-50">
-            <input id="emailSub" type="text" placeholder="נושא" class="w-full border p-2 rounded mb-3">
-            <textarea id="emailBody" rows="5" placeholder="תוכן ההודעה..." class="w-full border p-2 rounded mb-4"></textarea>
-            <button onclick="sendEmail()" class="w-full bg-orange-600 text-white py-2 rounded-lg font-bold">שלח כעת</button>
-        </div>
-    </div>
-
     <script>
-        let API_URL = localStorage.getItem('sochen_pro_final_url');
+        let API_URL = localStorage.getItem('sochen_final_url');
 
         window.onload = function() {
             if(!API_URL) {
-                Swal.fire({title:'חיבור לשרת', text:'הדבק את כתובת ה-Script:', input:'text'}).then(r => {
-                    localStorage.setItem('sochen_pro_final_url', r.value);
+                Swal.fire({title:'חיבור לשרת', text:'הדבק את כתובת ה-Script החדשה:', input:'text'}).then(r => {
+                    localStorage.setItem('sochen_final_url', r.value);
                     location.reload();
                 });
             } else { refreshData(); }
         };
 
+        function switchTab(id) {
+            document.querySelectorAll('[id^="tab-"]').forEach(t => t.classList.add('hidden'));
+            document.getElementById('tab-' + id).classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+
         function refreshData() {
             fetch(API_URL + "?action=getClients").then(r => r.json()).then(data => {
-                const tb = document.getElementById('clientsTable');
-                tb.innerHTML = '';
+                const tb = document.getElementById('clientsTableBody');
+                const docContainer = document.getElementById('docsContainer');
+                tb.innerHTML = ''; docContainer.innerHTML = '';
                 document.getElementById('countClients').innerText = data.length;
                 data.forEach(c => {
-                    tb.innerHTML += `<tr><td class="font-bold">${c.name}</td><td>${c.tz}</td><td>${c.email}</td><td><button onclick="openEmail('${c.email}')" class="text-orange-500 hover:underline"><i class="fa-solid fa-paper-plane"></i></button></td></tr>`;
+                    tb.innerHTML += `<tr class="border-b"><td>${c.name}</td><td>${c.tz}</td><td>${c.email}</td><td><button onclick="sendEmailPrompt('${c.email}')" class="text-orange-500"><i class="fa-solid fa-paper-plane"></i></button></td></tr>`;
+                    if(c.docs) docContainer.innerHTML += `<div class="p-2 border rounded flex justify-between"><span>${c.name}</span><a href="${c.docs}" target="_blank" class="text-blue-600">צפה</a></div>`;
                 });
             });
-
             fetch(API_URL + "?action=getTasks").then(r => r.json()).then(data => {
-                const list = document.getElementById('tasksList');
-                list.innerHTML = '';
                 document.getElementById('countTasks').innerText = data.length;
-                data.forEach(t => {
-                    list.innerHTML += `<div class="p-3 border rounded-lg bg-slate-50 border-r-4 ${t.priority==='דחוף'?'border-red-500':'border-blue-500'}"><div class="font-bold text-sm">${t.title}</div><div class="text-[10px] text-gray-400">${t.agent}</div></div>`;
-                });
-            });
-        }
-
-        function openEmail(email) {
-            document.getElementById('emailTo').value = email;
-            document.getElementById('emailModal').classList.remove('hidden');
-        }
-
-        function sendEmail() {
-            const payload = { action: 'sendEmail', to: document.getElementById('emailTo').value, subject: document.getElementById('emailSub').value, body: document.getElementById('emailBody').value };
-            fetch(API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) }).then(() => {
-                Swal.fire('נשלח!', 'המייל נשלח בהצלחה', 'success');
-                document.getElementById('emailModal').classList.add('hidden');
             });
         }
 
         function saveClient() {
             const payload = { action: 'saveClient', name: document.getElementById('cName').value, tz: document.getElementById('cTz').value, email: document.getElementById('cEmail').value };
             fetch(API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(payload) }).then(() => {
-                Swal.fire('נשמר!', '', 'success');
+                Swal.fire('נשמר!', '', 'success'); refreshData();
                 document.getElementById('clientModal').classList.add('hidden');
-                refreshData();
+            });
+        }
+
+        function sendEmailPrompt(email) {
+            Swal.fire({ title: 'שליחת מייל', input: 'textarea', inputPlaceholder: 'כתוב את תוכן המייל...' }).then(r => {
+                if(r.value) {
+                    fetch(API_URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ action: 'sendEmail', to: email, subject: 'הודעה מסוכנות הביטוח', body: r.value }) });
+                    Swal.fire('נשלח!', '', 'success');
+                }
             });
         }
 
         function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
     </script>
 </body>
 </html>
